@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Anahí 🌻🌅</title>
+    <style>
+        /* --- CONFIGURACIÓN BASE --- */
+        body, html {
+            height: 100%; margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden; background: #050608;
+        }
+
+        /* --- ESCENA 1: NOCHE (Fondo inicial) --- */
+        #night-sky {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1; pointer-events: none; transition: opacity 4s ease-in-out;
+        }
+        .star { position: absolute; background: white; border-radius: 50%; animation: twinkle infinite alternate; }
+        @keyframes twinkle { to { opacity: 0.3; transform: scale(0.8); } }
+        .meteor { position: absolute; width: 2px; height: 80px; background: linear-gradient(to bottom, white, transparent); transform: rotate(-45deg); opacity: 0; animation: fall linear infinite; }
+        @keyframes fall { to { transform: translate(-100vw, 100vh) rotate(-45deg); opacity: 0; } 10% { opacity: 1; } }
+
+        /* --- ESCENA 2: AMANECER EN LA PLAYA (Oculto al inicio) --- */
+        #sunrise-sky {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, #87CEEB 0%, #FFB6C1 40%, #FF7E5F 100%);
+            opacity: 0; transition: opacity 4s ease-in-out; z-index: 2;
+        }
+        
+        #ocean {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 35vh;
+            background: linear-gradient(to bottom, #005f73 0%, #0a2430 100%);
+            opacity: 0; transition: opacity 4s ease-in-out; z-index: 5;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.3);
+            border-top: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        #sun {
+            position: fixed; bottom: 15vh; left: 50%; transform: translateX(-50%) scale(0.5);
+            width: 200px; height: 200px; background: #FFD700;
+            border-radius: 50%; opacity: 0; z-index: 3;
+            box-shadow: 0 0 60px #FFD700, 0 0 120px #FF8C00, 0 0 200px #FF4500;
+            transition: all 5s ease-in-out;
+        }
+
+        /* Animación de salida del sol */
+        #sun.rise { opacity: 1; bottom: 25vh; transform: translateX(-50%) scale(1); }
+
+        /* --- CONTENEDORES DEL RAMO Y TEXTO --- */
+        #foreground-container {
+            position: relative; width: 100vw; height: 100vh;
+            display: flex; justify-content: center; align-items: flex-end;
+            z-index: 10;
+        }
+
+        #message {
+            position: absolute; top: 5vh; 
+            color: #ffde21; text-align: center; width: 90%;
+            font-size: 1.8rem; text-shadow: 0 0 15px rgba(255, 222, 33, 0.6);
+            opacity: 0; transition: opacity 2s ease-in-out; z-index: 100;
+        }
+
+        /* Envoltorio del ramo */
+        .wrapper {
+            position: absolute; bottom: 8vh; width: 160px; height: 210px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(to right bottom, #e0c39e, #c28e5c);
+            background-size: 10px 10px, 100% 100%; clip-path: polygon(10% 0, 90% 0, 65% 100%, 35% 100%);
+            z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: none; flex-direction: column; align-items: center; justify-content: flex-end;
+            transition: opacity 3s ease-in-out; /* Para el desvanecimiento final */
+        }
+        .ribbon { width: 80px; height: 20px; background: linear-gradient(to right, #d90429, #ff4d6d, #d90429); margin-bottom: 50px; border-radius: 4px; }
+        
+        /* Contenedor de las flores */
+        #origin {
+            position: absolute; bottom: calc(8vh + 190px); 
+            width: 10px; height: 10px; display: flex; justify-content: center; z-index: 20;
+            transition: opacity 4s ease-in-out; /* Fundido de las flores */
+        }
+
+        .flower { position: absolute; bottom: 0; display: flex; flex-direction: column; align-items: center; transform-origin: bottom center; }
+        .stem { width: 7px; height: 0; background: linear-gradient(to left, #1b4d3e, #2e7d32); border-radius: 4px; transition: height 2.5s ease-in-out; }
+        .center { width: 38px; height: 38px; background: #4a2f24; border-radius: 50%; position: relative; top: -18px; z-index: 5; transform: scale(0); transition: transform 1s ease-out; box-shadow: inset 2px 2px 5px rgba(0,0,0,0.6); }
+        .petal { position: absolute; top: -18px; left: 50%; width: 32px; height: 85px; background: linear-gradient(135deg, #ffde21, #ffb300); border-radius: 50% 50% 20% 20%; transform-origin: bottom center; transform: translate(-50%, -100%) scale(0); transition: transform 1.5s ease-out; box-shadow: 1px 1px 5px rgba(0,0,0,0.2); }
+
+        #startBtn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            padding: 15px 40px; font-size: 1.2rem; background: #ffde21; color: #111;
+            border: none; border-radius: 30px; font-weight: bold; cursor: pointer; z-index: 200;
+            box-shadow: 0 0 30px rgba(255, 222, 33, 0.6); transition: transform 0.2s;
+        }
+        #startBtn:active { transform: translateY(-50%) scale(0.95); }
+    </style>
+</head>
+<body>
+
+    <div id="night-sky"></div>
+    
+    <div id="sunrise-sky"></div>
+    <div id="sun"></div>
+    <div id="ocean"></div>
+    
+    <div id="foreground-container">
+        <button id="startBtn">Para Anahí: Toca aquí 🌻</button>
+        <div id="message">¡Feliz Día de la Mujer, Anahí! ✨</div>
+        
+        <div class="wrapper" id="wrapper">
+            <div class="ribbon"></div>
+        </div>
+        <div id="origin"></div>
+    </div>
+
+    <script>
+        // Generar Estrellas y Meteoritos
+        const sky = document.getElementById('night-sky');
+        for (let i=0; i<150; i++) { 
+            let s = document.createElement('div'); s.className = 'star';
+            s.style.width = Math.random()*2+'px'; s.style.height = s.style.width;
+            s.style.left = Math.random()*100+'vw'; s.style.top = Math.random()*100+'vh';
+            s.style.animationDelay = Math.random()*2+'s'; sky.appendChild(s);
+        }
+        for (let i=0; i<10; i++) { 
+            let m = document.createElement('div'); m.className = 'meteor';
+            m.style.left = Math.random()*150+'vw'; m.style.top = -100+'px';
+            m.style.animationDuration = (Math.random()*3+2)+'s';
+            m.style.animationDelay = Math.random()*10+'s'; sky.appendChild(m);
+        }
+
+        const btn = document.getElementById('startBtn');
+        const msg = document.getElementById('message');
+        const origin = document.getElementById('origin');
+        const wrapper = document.getElementById('wrapper');
+
+        // Las 13 flores que cubren todo
+        const bouquetData = [
+            { angle: 0, height: 300, delay: 0, z: 30 }, { angle: -15, height: 270, delay: 200, z: 25 },
+            { angle: 15, height: 270, delay: 400, z: 25 }, { angle: -30, height: 230, delay: 600, z: 20 },
+            { angle: 30, height: 230, delay: 800, z: 20 }, { angle: -10, height: 240, delay: 1000, z: 35 },
+            { angle: 10, height: 240, delay: 1200, z: 35 }, { angle: -22, height: 180, delay: 1400, z: 40 },
+            { angle: 22, height: 180, delay: 1600, z: 40 }, { angle: -5, height: 160, delay: 1800, z: 45 },
+            { angle: 5, height: 160, delay: 2000, z: 45 }, { angle: -35, height: 150, delay: 2200, z: 38 }, 
+            { angle: 35, height: 150, delay: 2400, z: 38 }
+        ];
+
+        btn.onclick = () => {
+            btn.style.display = 'none';
+            wrapper.style.display = 'flex';
+            msg.style.opacity = '1';
+
+            // 1. Crecer el ramo
+            bouquetData.forEach(d => setTimeout(() => buildFlower(d), d.delay));
+
+            // 2. EL PLOT TWIST: Transición al amanecer (después de 8 segundos)
+            setTimeout(() => {
+                // Cambiar el cielo y mostrar el mar
+                document.getElementById('night-sky').style.opacity = '0';
+                document.getElementById('sunrise-sky').style.opacity = '1';
+                document.getElementById('ocean').style.opacity = '1';
+                
+                // Hacer que suba el sol gigante detrás del ramo
+                document.getElementById('sun').classList.add('rise');
+
+                // Cambiar el mensaje
+                msg.style.opacity = '0';
+                setTimeout(() => {
+                    msg.innerHTML = "Y un amanecer igual de bonito que tú, para que lo disfrutes aun mas  🌅🌊";
+                    msg.style.color = "#fff"; // Letra blanca para contrastar con el cielo naranja
+                    msg.style.textShadow = "0 0 10px rgba(0,0,0,0.5)";
+                    msg.style.opacity = '1';
+                }, 1000);
+
+                // Desvanecer el ramo (fundiéndose con el sol)
+                setTimeout(() => {
+                    wrapper.style.opacity = '0';
+                    origin.style.opacity = '0';
+                    
+                    // Limpiar el DOM para que no consuma recursos
+                    setTimeout(() => {
+                        wrapper.style.display = 'none';
+                        origin.style.display = 'none';
+                    }, 4000);
+                }, 1500); // El ramo desaparece un poco después de que empieza a salir el sol
+
+            }, 8500); // Tiempo que ella pasa viendo las flores antes de la sorpresa
+        };
+
+        function buildFlower(cfg) {
+            const f = document.createElement('div'); f.className = 'flower';
+            f.style.transform = `rotate(${cfg.angle}deg)`; f.style.zIndex = cfg.z;
+            const s = document.createElement('div'); s.className = 'stem'; f.appendChild(s);
+            const c = document.createElement('div'); c.className = 'center'; f.appendChild(c);
+            for (let i=0; i<12; i++) {
+                const p = document.createElement('div'); p.className = 'petal';
+                const a = i*30; p.style.transform = `translate(-50%,-100%) rotate(${a}deg) scale(0)`;
+                f.appendChild(p);
+                setTimeout(() => p.style.transform = `translate(-50%,-100%) rotate(${a}deg) scale(1) rotateX(30deg)`, 1800);
+            }
+            origin.appendChild(f);
+            setTimeout(() => { s.style.height = cfg.height+'px'; c.style.transform = 'scale(1)'; }, 50);
+        }
+    </script>
+</body>
+</html>
